@@ -1,0 +1,4 @@
+NetTools Bundle manual placeholder
+
+This file reserves the documentation download path for the bundle manual.
+Replace it with the final PDF manual or update manualHref in src/lib/products.ts.

@@ -1,0 +1,40 @@
+export const brandPalettes = {
+  nettools: {
+    name: "NetTools",
+    accent: "#067ECF",
+    accentStrong: "#186194",
+    accentText: "#8FD4FF",
+    surface: "rgba(6, 126, 207, 0.12)",
+    surfaceStrong: "rgba(24, 97, 148, 0.28)",
+    border: "rgba(6, 126, 207, 0.46)",
+    glow: "rgba(6, 126, 207, 0.18)",
+    dark: "#252525",
+    neutral: "#2D2F32",
+  },
+  honeymesh: {
+    name: "HoneyMesh",
+    accent: "#FAC95A",
+    accentStrong: "#F9A51B",
+    accentText: "#FFE39A",
+    surface: "rgba(250, 201, 90, 0.13)",
+    surfaceStrong: "rgba(249, 165, 27, 0.22)",
+    border: "rgba(250, 201, 90, 0.48)",
+    glow: "rgba(250, 201, 90, 0.16)",
+    dark: "#131313",
+    neutral: "#252525",
+  },
+  wiretuna: {
+    name: "WireTuna",
+    accent: "#1CC217",
+    accentStrong: "#094D37",
+    accentText: "#8EF58A",
+    surface: "rgba(28, 194, 23, 0.13)",
+    surfaceStrong: "rgba(9, 77, 55, 0.34)",
+    border: "rgba(28, 194, 23, 0.46)",
+    glow: "rgba(28, 194, 23, 0.16)",
+    dark: "#091A17",
+    neutral: "#34342E",
+  },
+} as const;
+
+export type BrandPalette = (typeof brandPalettes)[keyof typeof brandPalettes];
