@@ -5,8 +5,10 @@ $before=Join-Path $env:RUNNER_TEMP NetView-1.0.1-x64.msi
 $oldURL='https://nettools.cloud/downloads/microsoft-store/netview/1.0.1/x64/NetView-1.0.1-x64.msi'
 Invoke-WebRequest -UseBasicParsing $oldURL -OutFile $before
 if ((Get-FileHash $before).Hash -ne '093c225ec6f782804abc7da6876df018c73beade2c8585f208202aee62f2e0e7') { throw 'Historical installer changed' }
-$exe=Join-Path $env:ProgramFiles 'NetTools Cloud\NetView\NetView.exe'
-$manual=Join-Path (Split-Path $exe) 'NetView-Manual.pdf'
+$install=Join-Path $env:ProgramFiles 'NetTools Cloud\NetView'
+$legacy=Join-Path $install NetView.exe
+$exe=Join-Path $install 'bin\NetView.exe'
+$manual=Join-Path $install 'NetView-Manual.pdf'
 function Install-Msi([string]$Action,[string]$Target) {
     $proc=Start-Process msiexec.exe -ArgumentList "$Action `"$Target`" /qn /norestart" -PassThru -Wait
     if ($proc.ExitCode -ne 0) { throw "msiexec $Action returned $($proc.ExitCode)" }
@@ -19,10 +21,11 @@ $receipt=Get-Content (Join-Path $root manifest-checks.json) -Raw|ConvertFrom-Jso
 Confirm-SignedFile $msi $receipt.msi
 Install-Msi '/i' $before
 $old=Join-Path $env:RUNNER_TEMP old-launcher.exe
-Copy-Item -LiteralPath $exe -Destination $old
+Copy-Item -LiteralPath $legacy -Destination $old
 # Exercise major upgrade and clean installation without starting packet capture.
 foreach ($cycle in @('upgrade','clean')) {
     Install-Msi '/i' $msi
+    if (Test-Path $legacy) {throw "Legacy extractor remains after upgrade"}
     Confirm-SignedFile $exe $receipt.application
     if ((Get-FileHash $manual).Hash -ne $receipt.manual) { throw 'Offline manual differs' }
     $arp=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{9C5FBBFB-14DB-44F4-A6AA-7CA0436FAEEB}'
