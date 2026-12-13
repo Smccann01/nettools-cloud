@@ -32,10 +32,10 @@ const installerFiles = {
   },
   netview: {
     productId: "netview",
-    fileName: "NetView-1.0.1-x64.msi",
+    fileName: "NetView-1.0.2-x64.msi",
     label: "NetView signed MSI",
-    sizeLabel: "5.3 MiB",
-    packageVersion: "1.0.1",
+    sizeLabel: "3.9 MiB",
+    packageVersion: "1.0.2",
     microsoftStoreArchitectures: ["x64"],
   },
   neteye: {
@@ -66,6 +66,7 @@ const installerFiles = {
 
 // Store submissions keep their original, versioned package URLs.
 export const previousStorePackages: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "1.0.1": { netview: "NetView-1.0.1-x64.msi" },
   "1.0.0": {
     "conversion-calculator": "ConversionCalculator-1.0.0-x64.msi",
     "ironclad-vault": "IronCladVault-1.0.0-x64.msi",
@@ -81,9 +82,9 @@ export type InstallerDownload = InstallerFile & {
 };
 
 export const bundleInstaller = {
-  fileName: "NetToolsBundle-1.0.1.zip",
+  fileName: "NetToolsBundle-1.0.2.zip",
   label: "NetTools Bundle ZIP",
-  sizeLabel: "60.0 MiB",
+  sizeLabel: "58.7 MiB",
 } as const;
 
 export function parsePurchasedProductIds(rawProductIds?: string | null) {

@@ -221,6 +221,24 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </section>
 
+        {product.id === bundleProductId && (
+          <details className="mt-8 rounded-lg border border-white/10 p-5 text-sm text-slate-300">
+            <summary className="cursor-pointer font-semibold text-white">Signed installers inside this ZIP</summary>
+            <ul className="mt-3 space-y-1">{product.includedProductIds?.map(id => <li key={id}><code>{getInstallerFile(id)?.fileName}</code></li>)}</ul>
+            <p className="mt-3">Extract the ZIP, then open an MSI’s Properties and choose Digital Signatures to check the publisher. Each MSI is signed by Steven McCann.</p>
+          </details>
+        )}
+        {product.id === "netview" && (
+          <section id="enterprise" className="mt-12 space-y-4 rounded-lg border border-white/10 p-6">
+            <h2 className="text-2xl font-semibold text-white">Verify NetView for your organization</h2>
+            <p className="text-sm leading-6 text-slate-300">Version 1.0.2 installs the native, publisher-signed <code>bin\NetView.exe</code> and the offline manual. Npcap is a separate prerequisite for capturing traffic. Check the MSI and the installed application in PowerShell.</p>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-all text-sm text-slate-200"><code>{`Get-AuthenticodeSignature -LiteralPath '.\\NetView-1.0.2-x64.msi'
+Get-AuthenticodeSignature -LiteralPath "$env:ProgramFiles\\NetTools Cloud\\NetView\\bin\\NetView.exe"`}</code></pre>
+            <p className="text-sm leading-6 text-slate-300">Both files should report <strong>Valid</strong> and identify Steven McCann. The AppLocker sample matches this publisher, product NetView, original filename NetView.exe and file version 1.0.2.0 or later. NetView 1.0.1 used a signed launcher with an unsigned application inside.</p>
+            <p className="text-sm leading-6 text-slate-300">Review the XML with your Windows policy administrator and test the rule alongside your existing executable rules in audit mode. The sample covers the application executable. Installer and driver approval are separate decisions.</p>
+            <a className="inline-block text-blue-300 underline" href="/enterprise/netview/1.0.2/NetView-AppLocker.xml" download>Download the tested AppLocker audit sample</a>
+          </section>
+        )}
         {product.id === bundleProductId && product.includedProductIds ? (
           <section className="mt-16">
             <h2 className="text-2xl font-semibold text-zinc-50">Included apps</h2>

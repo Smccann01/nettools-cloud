@@ -1,0 +1,11 @@
+<AppLockerPolicy Version="1">
+  <RuleCollection Type="Exe" EnforcementMode="AuditOnly">
+    <FilePublisherRule Id="7edf277b-2e77-4180-9bef-cbf65fdb8f74" Name="NetView native application 1.0.2 or later" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePublisherCondition PublisherName="O=STEVEN MCCANN, L=WESTCHESTER, S=IL, C=US" ProductName="NETVIEW" BinaryName="NETVIEW.EXE">
+          <BinaryVersionRange LowSection="1.0.2.0" HighSection="*" />
+        </FilePublisherCondition>
+      </Conditions>
+    </FilePublisherRule>
+  </RuleCollection>
+</AppLockerPolicy>
