@@ -1,0 +1,23 @@
+name: Check publisher tools on Windows
+on:
+  push:
+    branches: [qa/publisher-integration-20261213]
+    paths:
+      - qualification/publisher/**
+      - .github/workflows/check-publisher-integrations.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./qualification/publisher/check.ps1
