@@ -32,9 +32,11 @@ Microsoft Store URLs retain their versioned package paths.
 
 ## Public agent access
 
-The homepage supports `Accept: text/markdown` and advertises `/home.md` and
-`/llms.txt` through a `Link` response header. The HTML and Markdown versions
-use `Cache-Control: no-store` to prevent a shared cache from mixing them.
+The homepage negotiates HTML and Markdown using the client's `Accept` preferences.
+A wildcard by itself selects HTML. Both representations advertise `/home.md`
+and `/llms.txt` through a `Link` response header and use `Cache-Control: no-store`.
+With the app running locally, run `node --test tests/homepage-formats.test.mjs`
+to check the HTTP responses. Set `NETTOOLS_TEST_ORIGIN` to check another deployment.
 
 `/.well-known/mcp/server-card.json` describes the public read-only MCP server
 at `/mcp` (Streamable HTTP POST, protocol `2025-11-25`). It exposes

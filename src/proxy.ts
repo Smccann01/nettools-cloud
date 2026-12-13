@@ -1,14 +1,13 @@
+import Negotiator from "negotiator";
 import { NextResponse, type NextRequest } from "next/server";
 
-export function proxy(request: NextRequest) {
-  const acceptsMarkdown = (request.headers.get("accept") ?? "")
-    .split(",")
-    .some((item) => {
-      const [type, ...parameters] = item.trim().toLowerCase().split(";");
-      return type === "text/markdown" && !parameters.some((parameter) => /^q\s*=\s*0(?:\.0*)?$/.test(parameter.trim()));
-    });
+const html = "text/html; charset=utf-8";
+const markdown = "text/markdown; charset=utf-8";
 
-  const response = acceptsMarkdown
+export function proxy(request: NextRequest) {
+  const accept = request.headers.get("accept") ?? "*/*";
+  const preferred = new Negotiator({ headers: { accept } }).mediaType([html, markdown]);
+  const response = preferred === markdown
     ? NextResponse.rewrite(new URL("/home.md", request.url))
     : NextResponse.next();
   response.headers.set("Vary", "Accept");

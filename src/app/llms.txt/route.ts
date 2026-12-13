@@ -16,7 +16,7 @@ export function GET() {
     `- [Pricing](${absoluteUrl("/pricing")})`,
     `- [About](${absoluteUrl("/about")})`,
     `- [FAQ](${absoluteUrl("/faq")})`,
-    `- [Contact](${absoluteUrl("/contact")})`,
+    `- [Contact](${absoluteUrl("/contact")}) — email [${siteConfig.supportEmail}](mailto:${siteConfig.supportEmail}).`,
     `- [Privacy](${absoluteUrl("/privacy")})`,
     `- [Terms](${absoluteUrl("/terms")})`,
     `- [License](${absoluteUrl("/license")})`,
