@@ -1,0 +1,44 @@
+name: Validate the public NetView WinGet package
+on:
+  push:
+    branches: [qa/publisher-integration-20261213]
+    paths: ['qualification/winget/**', '.github/workflows/check-netview-winget.yml']
+permissions:
+  contents: read
+jobs:
+  winget:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate the manifest and install and remove the public MSI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $wg=Get-Command winget.exe -ErrorAction SilentlyContinue
+          if (!$wg) {
+            Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
+            Repair-WinGetPackageManager -AllUsers
+            $wg=Get-Command winget.exe -ErrorAction SilentlyContinue
+            if (!$wg) {
+              $package=Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+              $client=Join-Path $package.InstallLocation winget.exe
+            } else { $client=$wg.Source }
+          } else { $client=$wg.Source }
+          & $client --version
+          $manifest=(Resolve-Path qualification/winget).Path
+          & $client validate --manifest $manifest --disable-interactivity
+          if ($LASTEXITCODE) {throw "WinGet manifest validation failed ($LASTEXITCODE)"}
+          & $client settings --enable LocalManifestFiles
+          if ($LASTEXITCODE) {throw 'Unable to enable local manifest testing on this disposable VM'}
+          try {
+            & $client install --manifest $manifest --architecture x64 --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+            if ($LASTEXITCODE) {throw "WinGet install failed ($LASTEXITCODE)"}
+            $exe=Join-Path $env:ProgramFiles 'NetTools Cloud\NetView\bin\NetView.exe'
+            if ((Get-FileHash $exe).Hash -ne 'af5704db4107fcd10c6b7efb28ca9f49554c754168c2705f8ab6b3f5ae3170ea' -or (Get-AuthenticodeSignature $exe).Status -ne 'Valid') {throw 'Installed executable differs from qualified NetView'}
+            & $client uninstall --product-code '{9C5FBBFB-14DB-44F4-A6AA-7CA0436FAEEB}' --silent --disable-interactivity
+            if ($LASTEXITCODE -or (Test-Path $exe)) {throw 'WinGet removal failed'}
+            Write-Host 'PASS Validation, public package hash, WinGet installation, publisher and removal.'
+          } finally { & $client settings --disable LocalManifestFiles }
