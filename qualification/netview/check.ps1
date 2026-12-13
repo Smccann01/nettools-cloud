@@ -34,10 +34,15 @@ foreach ($cycle in @('upgrade','clean')) {
     if ($cycle -eq 'upgrade') {
         $xml=Join-Path $root NetView-AppLocker.xml
         & (Join-Path $root New-NetViewApproval.ps1) -Application $exe -OutputXml $xml
-        $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
-        foreach ($sample in @($exe,$old,"$env:SystemRoot\System32\notepad.exe")) {
-            $decision=Test-AppLockerPolicy -XmlPolicy $xml -Path $sample -User $user
-            if (($decision.PolicyDecision -eq 'Allowed') -ne ($sample -eq $exe)) { throw "Unexpected policy decision for $sample : $($decision.PolicyDecision)" }
+        $published = Join-Path $env:RUNNER_TEMP 'NetView-published-AppLocker.xml'
+        Invoke-WebRequest -UseBasicParsing 'https://nettools.cloud/enterprise/netview/1.0.2/NetView-AppLocker.xml' -OutFile $published
+        if ((Get-FileHash -LiteralPath $published).Hash -ne '5f15685fc48cbe54b9e86c75571f5a1a49593516d2bbafacb48c2d154af1b272') { throw 'Published AppLocker XML differs from the release sample' }
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        foreach ($policy in @($xml, $published)) {
+            foreach ($sample in @($exe, $old, "$env:SystemRoot\System32\notepad.exe")) {
+                $decision = Test-AppLockerPolicy -XmlPolicy $policy -Path $sample -User $user
+                if (($decision.PolicyDecision -eq 'Allowed') -ne ($sample -eq $exe)) { throw "Unexpected decision for $sample from $policy" }
+            }
         }
         Write-Host 'PASS native AppLocker simulation: accepts NetView and excludes the generic signed launcher and unrelated Windows software'
     }

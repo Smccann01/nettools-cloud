@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   install:
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -17,5 +21,5 @@ jobs:
         run: ./qualification/netview/check.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: netview-approval
+          name: netview-approval-${{ matrix.runner }}
           path: qualification/netview/NetView-AppLocker.xml
