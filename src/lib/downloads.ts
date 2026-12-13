@@ -24,55 +24,66 @@ export type MicrosoftStoreArchitecture = "x86" | "x64" | "neutral" | "arm" | "ar
 const installerFiles = {
   "conversion-calculator": {
     productId: "conversion-calculator",
-    fileName: "ConversionCalculator-1.0.0-x64.msi",
+    fileName: "ConversionCalculator-1.0.1-x64.msi",
     label: "Conversion Calculator signed MSI",
-    sizeLabel: "9.3 MB",
-    packageVersion: "1.0.0",
+    sizeLabel: "9.3 MiB",
+    packageVersion: "1.0.1",
     microsoftStoreArchitectures: ["x64"],
   },
   netview: {
     productId: "netview",
-    fileName: "NetView-1.0.0-x64.msi",
+    fileName: "NetView-1.0.1-x64.msi",
     label: "NetView signed MSI",
-    sizeLabel: "5.2 MB",
-    packageVersion: "1.0.0",
+    sizeLabel: "5.3 MiB",
+    packageVersion: "1.0.1",
     microsoftStoreArchitectures: ["x64"],
   },
   neteye: {
     productId: "neteye",
-    fileName: "NetEye-1.0.0-x64.msi",
+    fileName: "NetEye-1.0.1-x64.msi",
     label: "NetEye signed MSI",
-    sizeLabel: "5.0 MB",
-    packageVersion: "1.0.0",
+    sizeLabel: "5.0 MiB",
+    packageVersion: "1.0.1",
     microsoftStoreArchitectures: ["x64"],
   },
   "ironclad-vault": {
     productId: "ironclad-vault",
-    fileName: "IronCladVault-1.0.0-x64.msi",
+    fileName: "IronCladVault-1.0.1-x64.msi",
     label: "IronClad Vault signed MSI",
-    sizeLabel: "26.1 MB",
-    packageVersion: "1.0.0",
+    sizeLabel: "26.3 MiB",
+    packageVersion: "1.0.1",
     microsoftStoreArchitectures: ["x64"],
   },
   "netp2p-chat": {
     productId: "netp2p-chat",
-    fileName: "NetP2PChat-1.0.0-x64.msi",
+    fileName: "NetP2PChat-1.0.1-x64.msi",
     label: "NetP2P Chat signed MSI",
-    sizeLabel: "14.3 MB",
-    packageVersion: "1.0.0",
+    sizeLabel: "14.4 MiB",
+    packageVersion: "1.0.1",
     microsoftStoreArchitectures: ["x64"],
   },
 } as const satisfies Record<IndividualProductId, InstallerFile>;
+
+// Store submissions keep their original, versioned package URLs.
+export const previousStorePackages: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "1.0.0": {
+    "conversion-calculator": "ConversionCalculator-1.0.0-x64.msi",
+    "ironclad-vault": "IronCladVault-1.0.0-x64.msi",
+    "neteye": "NetEye-1.0.0-x64.msi",
+    "netp2p-chat": "NetP2PChat-1.0.0-x64.msi",
+    "netview": "NetView-1.0.0-x64.msi",
+  },
+};
 
 export type InstallerDownload = InstallerFile & {
   productName: string;
   href: string;
 };
 
-const bundleInstaller = {
-  fileName: "NetToolsBundle-v1.zip",
+export const bundleInstaller = {
+  fileName: "NetToolsBundle-1.0.1.zip",
   label: "NetTools Bundle ZIP",
-  sizeLabel: "59.7 MB",
+  sizeLabel: "60.0 MiB",
 } as const;
 
 export function parsePurchasedProductIds(rawProductIds?: string | null) {

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.0.0",
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version = "1.0.1",
     [string]$WixPath = "C:\Users\r2d2\Desktop\WireTuna\.tools\wix.exe",
     [string]$ArtifactSigningDlibPath = "C:\Users\r2d2\Desktop\WireTuna\.tools\artifact-signing-client\Microsoft.ArtifactSigning.Client\bin\x64\Azure.CodeSigning.Dlib.dll",
     [string]$SignToolPath = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe",
@@ -99,7 +99,6 @@ function New-SigningMetadata {
             "SharedTokenCacheCredential",
             "VisualStudioCredential",
             "VisualStudioCodeCredential",
-            "AzureCliCredential",
             "AzurePowerShellCredential",
             "AzureDeveloperCliCredential"
         )
@@ -107,6 +106,35 @@ function New-SigningMetadata {
 
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     [System.IO.File]::WriteAllText($Path, ($metadata | ConvertTo-Json -Depth 4), $utf8NoBom)
+}
+
+function Assert-PublisherSignature {
+    param([string]$Path)
+
+    & $signtool verify /pa /all /tw $Path
+    if ($LASTEXITCODE -ne 0) { throw "Windows could not verify the signature and timestamp on $Path." }
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    $leaf = $signature.SignerCertificate
+    if ($signature.Status -ne "Valid" -or -not $leaf -or -not $signature.TimeStamperCertificate) {
+        throw "Missing a trusted, timestamped signature on $Path."
+    }
+    $commonName = $leaf.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+    $usages = @($leaf.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.37' } |
+        ForEach-Object { $_.EnhancedKeyUsages } | ForEach-Object { $_.Value })
+    if ($commonName -cne 'Steven McCann' -or '1.3.6.1.4.1.311.97.1.0' -notin $usages -or
+        '1.3.6.1.4.1.311.97.203308105.525681313.327436540.966935475' -notin $usages) {
+        throw "The signer is outside the enrolled Revelation/SMcCann Public Trust profile."
+    }
+}
+
+function Set-PublisherSignature {
+    param([string]$Path, [string]$Metadata, [string]$Name)
+
+    if ((Get-AuthenticodeSignature -LiteralPath $Path).Status -eq "NotSigned") {
+        & $signtool sign /fd SHA256 /tr $TimestampUrl /td SHA256 /dlib $dlib /dmdf $Metadata /d $Name /du "https://nettools.cloud" $Path
+        if ($LASTEXITCODE -ne 0) { throw "Publisher signing failed for $Path." }
+    }
+    Assert-PublisherSignature $Path
 }
 
 $wix = Assert-Path -Path $WixPath -Label "wix.exe"
@@ -127,6 +155,9 @@ foreach ($product in $products) {
     Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
     Copy-Item -LiteralPath $sourceExe -Destination $stagedExe -Force
+
+    New-SigningMetadata -Path $metadataPath -CorrelationId "NetTools-$($product.Id)-$Version"
+    Set-PublisherSignature $stagedExe $metadataPath $product.Name
 
     $productName = ConvertTo-XmlAttribute $product.Name
     $installFolderName = ConvertTo-XmlAttribute $product.Name
@@ -184,21 +215,17 @@ foreach ($product in $products) {
         throw "WiX build failed for $($product.Name)."
     }
 
-    New-SigningMetadata -Path $metadataPath -CorrelationId "NetTools-$($product.Id)-$Version"
-
-    Write-Host "Signing $($product.Name) MSI..."
-    & $signtool sign /v /debug /fd SHA256 /tr $TimestampUrl /td SHA256 /dlib $dlib /dmdf $metadataPath /d $product.Name /du "https://nettools.cloud" $msiPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "Signing failed for $($product.Name)."
-    }
-
-    $signature = Get-AuthenticodeSignature -LiteralPath $msiPath
-    if ($signature.Status -ne "Valid") {
-        throw "Signature validation failed for $msiPath. Status: $($signature.Status)"
-    }
-
-    Copy-Item -LiteralPath $msiPath -Destination (Join-Path $installerRoot $product.Msi) -Force
-    Write-Host "Ready: $msiPath ($($signature.Status))"
+    Set-PublisherSignature $msiPath $metadataPath $product.Name
+    Write-Host "Verified application and installer for $($product.Name)"
 }
 
-Write-Host "Signed MSI build complete."
+$bundlePath = Join-Path $artifactRoot "NetToolsBundle-$Version.zip"
+$msis = @($products | ForEach-Object { Join-Path $artifactRoot $_.Msi })
+Compress-Archive -LiteralPath $msis -DestinationPath $bundlePath -Force
+$artifacts = @($msis) + @($bundlePath)
+$checksums = foreach ($file in $artifacts) {
+    $hash = Get-FileHash -LiteralPath $file -Algorithm SHA256
+    "$($hash.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($file))"
+}
+[IO.File]::WriteAllLines((Join-Path $artifactRoot "SHA256SUMS"), [string[]]$checksums)
+Write-Host "Release candidates, bundle and checksums are in $artifactRoot."

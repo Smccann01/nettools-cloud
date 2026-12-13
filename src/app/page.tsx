@@ -1,3 +1,4 @@
+import { bundleInstaller } from "@/lib/downloads";
 import Link from "next/link";
 import { DownloadButton } from "@/components/products/download-button";
 import { ProductArt } from "@/components/products/product-art";
@@ -34,7 +35,7 @@ export default function Home() {
             <DownloadButton productId={bundle.id} label="Download all five apps" size="lg" />
             <Link href="#apps" className={buttonClassName({ variant: "secondary", size: "lg" })}>Find your tool <span aria-hidden="true">↗</span></Link>
           </div>
-          <p className="mt-5 text-sm text-slate-400">Windows 10 & 11 · Free bundle ZIP · 59.7 MB · <Link className="text-blue-300 underline underline-offset-4" href="/pricing">See all free prices</Link></p>
+          <p className="mt-5 text-sm text-slate-400">Windows 10 & 11 · Free bundle ZIP · {bundleInstaller.sizeLabel} · <Link className="text-blue-300 underline underline-offset-4" href="/pricing">See all free prices</Link></p>
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm text-slate-300">
             {["No account", "No checkout", "Runs locally"].map(label=><span key={label} className="flex items-center gap-2"><span aria-hidden="true" className="text-blue-300">✓</span>{label}</span>)}
           </div>

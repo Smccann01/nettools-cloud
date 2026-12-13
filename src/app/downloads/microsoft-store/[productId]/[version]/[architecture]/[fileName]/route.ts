@@ -9,6 +9,7 @@ import {
   getInstallerPath,
   installerSupportsMicrosoftStoreArchitecture,
   isMicrosoftStoreArchitecture,
+  previousStorePackages,
 } from "@/lib/downloads";
 import { isProductId } from "@/lib/pricing";
 
@@ -81,6 +82,17 @@ async function serveMicrosoftStorePackage(
 
   const installer = getInstallerFile(productId);
   const installerPath = getInstallerPath(productId);
+
+  const previous = Object.hasOwn(previousStorePackages, version)
+    ? previousStorePackages[version][productId]
+    : undefined;
+  if (previous === fileName && architecture === "x64") {
+    return servePackageFile({
+      fileName: previous,
+      filePath: path.join(process.cwd(), "protected", "installers", previous),
+      headOnly,
+    });
+  }
 
   if (
     !installer ||
