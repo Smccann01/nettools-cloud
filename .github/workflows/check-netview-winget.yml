@@ -17,16 +17,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          $wg=Get-Command winget.exe -ErrorAction SilentlyContinue
-          if (!$wg) {
-            Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
-            Repair-WinGetPackageManager -AllUsers
-            $wg=Get-Command winget.exe -ErrorAction SilentlyContinue
-            if (!$wg) {
-              $package=Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
-              $client=Join-Path $package.InstallLocation winget.exe
-            } else { $client=$wg.Source }
-          } else { $client=$wg.Source }
+          Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
+          Repair-WinGetPackageManager -Latest -Force
+          $package=Get-AppxPackage Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+          $client=Join-Path $package.InstallLocation winget.exe
           & $client --version
           $manifest=(Resolve-Path qualification/winget).Path
           & $client validate --manifest $manifest --disable-interactivity
