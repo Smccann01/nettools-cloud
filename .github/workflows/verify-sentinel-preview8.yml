@@ -3,7 +3,9 @@ name: Qualify signed Sentinel preview.8
   push:
     branches:
     - qa/publisher-integration-20261213
-    paths: [qualification/sentinel8/**, .github/workflows/verify-sentinel-preview8.yml]
+    paths:
+    - qualification/sentinel8/**
+    - .github/workflows/verify-sentinel-preview8.yml
 permissions:
   contents: read
 jobs:
@@ -28,7 +30,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         repository: Smccann01/AntiSploit
-        ref: 015e09fc60405429481f8e38efda406017e5d7a2
+        ref: 5c48048a783457e81bab5d3b171ba54b63d76651
         path: source
         persist-credentials: false
     - name: Unpack the exact signed release candidates into the source acceptance workspace
@@ -62,8 +64,7 @@ jobs:
 
         $rejected=$false
 
-        try { ../qualification/Verify-SentinelRelease.ps1 -Manifest $bad -WindowsArchive "bin/AntiSploit-$ver-windows-x64.zip" } catch { $rejected=$true
-        }
+        try { ../qualification/Verify-SentinelRelease.ps1 -Manifest $bad -WindowsArchive "bin/AntiSploit-$ver-windows-x64.zip" } catch { $rejected=$true }
 
         if (-not $rejected) { throw "Changed manifest accepted" }'
     - name: Validate detached signature and rejection paths on a synthetic manifest
@@ -73,27 +74,39 @@ jobs:
     - name: Check packaged PE identity, elevation manifest and compiled review gates
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
-      run: ../qualification/Test-SentinelPortable.ps1 -Exe "$env:RUNNER_TEMP/irfw/irfw.exe" -Product ${{ matrix.product }} -Architecture ${{ matrix.arch
-        }} -Signed -ExpectedRevision 015e09fc60405429481f8e38efda406017e5d7a2
+      run: ../qualification/Test-SentinelPortable.ps1 -Exe "$env:RUNNER_TEMP/irfw/irfw.exe" -Product ${{ matrix.product }} -Architecture ${{ matrix.arch }} -Signed -ExpectedRevision
+        5c48048a783457e81bab5d3b171ba54b63d76651
     - name: Measure packaged Sentinel discovery and verify host memory after restart
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
       run: ./scripts/test_windows_host_intelligence.ps1 -Exe "$env:RUNNER_TEMP/irfw/irfw.exe"
     - name: Compare the running installation with its authenticated references
       shell: pwsh
-      run: |
-        $ErrorActionPreference='Stop'
+      run: '$ErrorActionPreference=''Stop''
+
         $root = Join-Path $env:RUNNER_TEMP irfw
+
         $proof = New-Item -ItemType Directory (Join-Path $root publisher-proof)
+
         $ver = (Get-Content internal/cli/VERSION -Raw).Trim()
-        Copy-Item "bin/AntiSploit-$ver-windows-x64.zip", 'bin/release-manifest.json','bin/release-manifest.json.p7s' $proof.FullName
+
+        Copy-Item "bin/AntiSploit-$ver-windows-x64.zip", ''bin/release-manifest.json'',''bin/release-manifest.json.p7s'' $proof.FullName
+
         $out = & "$root/irfw.exe" sentinel verify-installation
-        if ($LASTEXITCODE -ne 0 -or !($out -match 'match +irfw.exe')) { throw "Verification command failed: $out" }
-        Add-Content (Join-Path $root 'Quick Start.txt') 'fixture'
+
+        if ($LASTEXITCODE -ne 0 -or !($out -match ''match +irfw.exe'')) { throw "Verification command failed: $out" }
+
+        Add-Content (Join-Path $root ''Quick Start.txt'') ''fixture''
+
         $out = & "$root/irfw.exe" sentinel verify-installation 2>&1
-        if ($LASTEXITCODE -eq 0 -or !($out -match 'changed +Quick Start.txt')) { throw "Changed file was missed: $out" }
+
+        if ($LASTEXITCODE -eq 0 -or !($out -match ''changed +Quick Start.txt'')) { throw "Changed file was missed: $out" }
+
         Expand-Archive -Force -LiteralPath "bin/AntiSploit-$ver-windows-x64.zip" -DestinationPath $root
+
         exit 0
+
+        '
     - name: Check administrator and restricted user investigation and task registration
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
@@ -164,15 +177,11 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         repository: Smccann01/AntiSploit
-        ref: 015e09fc60405429481f8e38efda406017e5d7a2
+        ref: 5c48048a783457e81bab5d3b171ba54b63d76651
         path: source
         persist-credentials: false
     - name: Retrieve signed distribution
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: 'gh release download publisher-verification-20261213 --repo "$GITHUB_REPOSITORY" -p sentinel-qualification.zip --dir "$RUNNER_TEMP"
-
-        unzip -q "$RUNNER_TEMP/sentinel-qualification.zip" -d bin'
+      run: mkdir -p bin && unzip -q ../qualification/sentinel8/release.zip -d bin
     - run: python3 scripts/release_smoke.py create --fixture synthetic
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
@@ -199,25 +208,15 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         repository: Smccann01/AntiSploit
-        ref: 015e09fc60405429481f8e38efda406017e5d7a2
+        ref: 5c48048a783457e81bab5d3b171ba54b63d76651
         path: source
         persist-credentials: false
     - name: Retrieve the signed distribution
       shell: pwsh
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: 'gh release download publisher-verification-20261213 --repo "$env:GITHUB_REPOSITORY" -p sentinel-qualification.zip --dir "$env:RUNNER_TEMP"
-
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-        Expand-Archive -LiteralPath "$env:RUNNER_TEMP/sentinel-qualification.zip" -DestinationPath bin'
+      run: Expand-Archive -LiteralPath ../qualification/sentinel8/release.zip -DestinationPath bin
       if: runner.os == 'Windows'
     - name: Retrieve signed distribution
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: 'gh release download publisher-verification-20261213 --repo "$GITHUB_REPOSITORY" -p sentinel-qualification.zip --dir "$RUNNER_TEMP"
-
-        unzip -q "$RUNNER_TEMP/sentinel-qualification.zip" -d bin'
+      run: mkdir -p bin && unzip -q ../qualification/sentinel8/release.zip -d bin
       if: runner.os == 'Linux'
     - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
       with:
