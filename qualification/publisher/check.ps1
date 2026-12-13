@@ -49,3 +49,6 @@ try {
     if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq 2) {throw 'Untrusted manifest reached installation comparison'}
     Write-Host 'PASS original release, changed, missing, unreadable, and invalid publisher manifest'
 } finally { Remove-Item -LiteralPath $work -Recurse -Force }
+
+# The final child deliberately rejects a modified manifest. All assertions above passed.
+exit 0
