@@ -1,0 +1,22 @@
+name: Windows publisher and installer qualification
+on:
+  push:
+    branches: [qa/windows-publisher-20261213]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Download the private release candidates
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download publisher-verification-20261213 --repo "$env:GITHUB_REPOSITORY" --dir "$env:RUNNER_TEMP/candidates"
+          exit $LASTEXITCODE
+      - name: Verify publisher and files, exercise clean installs, upgrades and removal
+        shell: pwsh
+        run: ./qualification/check.ps1 -Assets "$env:RUNNER_TEMP/candidates" -Catalog ./qualification/release-checks.json

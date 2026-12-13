@@ -1,0 +1,101 @@
+{
+  "installers": [
+    {
+      "name": "Conversion Calculator",
+      "file": "ConversionCalculator-1.0.1-x64.msi",
+      "sha256": "f990b3d323fbec1cde9d43c24c0cf26a9878a065a355ddeca0edc708ee1f306b",
+      "prior": "ConversionCalculator-1.0.0-x64.msi",
+      "priorUrl": "https://nettools.cloud/downloads/free/conversion-calculator",
+      "priorSha256": "453f6ed2d115c382ad3224cd44f679afaa2a5810273e2f619ad5633d5279b197",
+      "directory": "NetTools Cloud/Conversion Calculator",
+      "files": {
+        "conversion-calculator-win.exe": "aefd71dff4385cf6b10d536dd28b015e21a8c3858bc90e2f041f9d05a904bfa7"
+      }
+    },
+    {
+      "name": "NetView",
+      "file": "NetView-1.0.1-x64.msi",
+      "sha256": "093c225ec6f782804abc7da6876df018c73beade2c8585f208202aee62f2e0e7",
+      "prior": "NetView-1.0.0-x64.msi",
+      "priorUrl": "https://nettools.cloud/downloads/free/netview",
+      "priorSha256": "503f3cfeb20cb6b25797ba6d5ac0119d4cb2cfc0631e9cef5a38a8feb30d1db1",
+      "directory": "NetTools Cloud/NetView",
+      "files": {
+        "netview.exe": "a6faa41a6cb3c4b06114b46dd420acc0cd567c66167ee43b960ac355368d32f6"
+      }
+    },
+    {
+      "name": "NetEye",
+      "file": "NetEye-1.0.1-x64.msi",
+      "sha256": "544188af6afa1695d552560a5aa85ed7cd5dd38328f73450563835f2537576fe",
+      "prior": "NetEye-1.0.0-x64.msi",
+      "priorUrl": "https://nettools.cloud/downloads/free/neteye",
+      "priorSha256": "74e5d6ac426ff475464697dcf0a157b031a4a3db15627b39e929a8e28d1d5d6f",
+      "directory": "NetTools Cloud/NetEye",
+      "files": {
+        "neteye.exe": "9487c2b189b13dad8694f63090243bf32ce291fe1aee95b76cf35e98a319a32f"
+      }
+    },
+    {
+      "name": "IronClad Vault",
+      "file": "IronCladVault-1.0.1-x64.msi",
+      "sha256": "bd982709ae0342b865546fed16ec8add49ba99f326995dbec581528995817f1e",
+      "prior": "IronCladVault-1.0.0-x64.msi",
+      "priorUrl": "https://nettools.cloud/downloads/free/ironclad-vault",
+      "priorSha256": "0f83aa90ac445695e138d6414bb5862614c3da7784fab8541ac39aabe8e40bbe",
+      "directory": "NetTools Cloud/IronClad Vault",
+      "files": {
+        "ironclad-vault-megakey-enterprise.exe": "05bcb90fc18a53e48cdf08555722ee6a6c79c39ee15dc701118662fce2736397"
+      }
+    },
+    {
+      "name": "NetP2P Chat",
+      "file": "NetP2PChat-1.0.1-x64.msi",
+      "sha256": "bdb09119f2d3cd73bc0fc03563c3d9af1f10a55b398fd001742ce732d3c4f730",
+      "prior": "NetP2PChat-1.0.0-x64.msi",
+      "priorUrl": "https://nettools.cloud/downloads/free/netp2p-chat",
+      "priorSha256": "9ec9d16652ef05adf1f6820b19aee399653aae7939939151ee238702454d7265",
+      "directory": "NetTools Cloud/NetP2P Chat",
+      "files": {
+        "netp2p.exe": "df930829c95f4cbff67790280ca6fabeb2564c7300bc667622d5fbb5c00727af"
+      }
+    },
+    {
+      "name": "WireTuna",
+      "file": "WireTuna-1.0.2-x64.msi",
+      "sha256": "2ef8d6826685c9921e30ad16b60130aa0632997b4dc545bec4762f6c0c8449b3",
+      "prior": "WireTuna-1.0.1-x64.msi",
+      "priorUrl": "https://wiretuna.tech/downloads/free/wiretuna",
+      "priorSha256": "0efa322ed0eb0beec9492ce8b5574d088f000c54ba947a076a6d8ba305591a42",
+      "directory": "WireTuna",
+      "files": {
+        "WireTuna.exe": "fb939fa0e70e2ecf9c6ea50041e928f6e222c0f46b11f20508e2a7a2a51bde46",
+        "WireTuna.dll": "cf706c31db97aff61f211406a24a98be93ee24527d6b1b7e60bdc021b8437605",
+        "WireTuna.Licensing.dll": "d1c46590f5d1cb7be0f0b0a0fe3583001ffa839f3dfd0e76c3ab1dc666124782",
+        "Tools/WireTunaLicense.exe": "cbd5fef3b61cd679396c3e3741778245b93d045b86f8881f08facf52e96de042"
+      }
+    }
+  ],
+  "portable": [
+    {
+      "file": "DENSHI-PRO-Security-Operations-Center.exe",
+      "sha256": "2ba31cd8a4e0640ce99a5da8c47402076824676a163150c4830e7cc4145a9c51"
+    },
+    {
+      "file": "Echo-Setup-0.1.0.exe",
+      "sha256": "98a811fc783a57478fe7e2e8a133862491273a560ae7a7499fd339fd75025413"
+    },
+    {
+      "file": "irfw.exe",
+      "sha256": "4c70222b60a247284ebd1882ba5ed862c3bb43e45056b0e8abfaaddb25871efe"
+    },
+    {
+      "file": "Echo-0.1.0-windows-x64-portable.zip",
+      "sha256": "1078ba2d63bcc98c0b9c07530435b9035f4f72469a0e2c042c5551679bb4f958"
+    }
+  ],
+  "echoFiles": {
+    "echo-cli.exe": "02682c82f52826741497bdc1586f4c401777bc6a37946bfe49f17e3107d35859",
+    "echo-gui.exe": "ec8a7928d43a14f0544d3f7ef0ae89159bd6586ca225227b4eb7db9457a15760"
+  }
+}
