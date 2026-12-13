@@ -67,7 +67,8 @@ jobs:
 
         $rejected=$false
 
-        try { ../qualification/Verify-SentinelRelease.ps1 -Manifest $bad -WindowsArchive "bin/AntiSploit-$ver-windows-x64.zip" } catch { $rejected=$true }
+        try { ../qualification/Verify-SentinelRelease.ps1 -Manifest $bad -WindowsArchive "bin/AntiSploit-$ver-windows-x64.zip" } catch { $rejected=$true
+        }
 
         if (-not $rejected) { throw "Changed manifest accepted" }'
     - name: Validate detached signature and rejection paths on a synthetic manifest
@@ -77,7 +78,8 @@ jobs:
     - name: Check packaged PE identity, elevation manifest and compiled review gates
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
-      run: ./scripts/test_portable_windows.ps1 -Exe "$env:RUNNER_TEMP/irfw/irfw.exe" -Product ${{ matrix.product }} -Architecture ${{ matrix.arch }}
+      run: ../qualification/Test-SentinelPortable.ps1 -Exe "$env:RUNNER_TEMP/irfw/irfw.exe" -Product ${{ matrix.product }} -Architecture ${{ matrix.arch
+        }} -Signed -ExpectedRevision b1e1b5a27449755bef3ccfefc7190a1ebceba182
     - name: Measure packaged Sentinel discovery and verify host memory after restart
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
@@ -102,11 +104,11 @@ jobs:
     - name: Check package-only browser, evidence collection and verification
       if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
       shell: pwsh
-      run: 'python scripts/release_smoke.py create --fixture synthetic
+      run: 'python scripts/release_smoke.py create --fixture bin/synthetic
 
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        python scripts/release_smoke.py review --fixture synthetic
+        python scripts/release_smoke.py review --fixture bin/synthetic
 
         exit $LASTEXITCODE
 
@@ -120,7 +122,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: fixture-Windows
-        path: source/synthetic
+        path: source/bin/synthetic
         if-no-files-found: error
     - name: Check module graph, source and both distributed executables
       if: matrix.arch == 'X64'
