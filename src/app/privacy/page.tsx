@@ -9,6 +9,7 @@ export const metadata = pageMetadata({
 });
 
 const sections = [
+  { title: "Website operations", body: "We share daily website totals with our private operations dashboard at Tech Academy for up to 400 days. These counts group requests by page or product category, browser or crawler category, referring site category, response time and status. The reports exclude IP addresses, full URLs, account details, submitted content and payment data. This reporting adds no tracking cookies." },
   {
     title: "Overview",
     body: "NetTools Cloud publishes local-first Windows utilities through free download pages. The site is designed to keep downloads simple and does not require account creation for the current v1.x files.",
